@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      document.querySelector('meta[name="color-scheme"]').content = saved || "light dark";
+    } catch {}
+  </script>
+  <title>TalentRank Pro — Explainable SaaS Resume Screening &amp; Ranking</title>
+  <meta name="description" content="Multi-tenant SaaS platform for explainable, bias-aware resume screening and ranking with PDF/DOCX table parsing, canonical skill matching, Blind Mode, and team workflows.">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="sr-only">Skip to main content</a>
+
+  <!-- Sticky Top Command Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <button type="button" class="brand" id="brand-home-btn" aria-label="TalentRank Pro Home">
+        <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="9" fill="#0F766E"/>
+          <path d="M10 13.5h10.5M10 18.5h16M10 23.5h7.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="24.5" cy="13.5" r="2.6" fill="#5EEAD4"/>
+          <path d="M21 24l2.4 2.2 4.6-4.8" stroke="#5EEAD4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">TalentRank Pro</span>
+          <span class="brand-sub">SaaS v3 &middot; Hiring Intelligence</span>
+        </span>
+      </button>
+
+      <!-- Guest nav links -->
+      <nav id="landing-nav-links" class="nav-tabs" aria-label="Marketing navigation">
+        <a href="#features-section" class="nav-tab">Features</a>
+        <a href="#pricing-section" class="nav-tab">Pricing</a>
+        <a href="/api/docs" target="_blank" rel="noopener" class="nav-tab">API</a>
+      </nav>
+
+      <!-- Authenticated workspace nav tabs -->
+      <nav id="app-nav-tabs" class="nav-tabs" aria-label="Workspace navigation" hidden>
+        <button type="button" class="nav-tab active" data-nav="studio" aria-current="page">Studio</button>
+        <button type="button" class="nav-tab" data-nav="results">
+          Results <span class="nav-badge" id="nav-results-badge" hidden>0</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="history">
+          History <span class="nav-badge" id="nav-history-badge" hidden>0</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="templates">Templates<span class="hide-sm"> &amp; Lab</span></button>
+        <button type="button" class="nav-tab" data-nav="settings">Settings</button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="blind-pill" id="header-blind-pill" hidden>
+          <span aria-hidden="true">&#9679;</span> Blind Mode
+        </span>
+
+        <!-- Guest auth buttons -->
+        <div id="auth-guest-actions" style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn btn-sm" id="btn-open-login">Log In</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-open-register">Start Free</button>
+        </div>
+
+        <!-- Logged-in workspace actions -->
+        <div id="auth-user-actions" style="display:flex;align-items:center;gap:8px;" hidden>
+          <span class="plan-badge" id="header-plan-badge">FREE</span>
+          <button type="button" class="user-chip" data-nav="settings" title="Workspace settings">
+            <span class="user-avatar" id="header-user-avatar">U</span>
+            <span class="user-name-text" id="header-user-name">User</span>
+          </button>
+          <button type="button" class="btn btn-sm" id="btn-logout">Sign Out</button>
+        </div>
+
+        <button type="button" class="icon-btn theme-toggle" id="theme-toggle" title="Toggle color theme" aria-label="Toggle color theme">
+          <span class="icon-sun" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+          </span>
+          <span class="icon-moon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-main">
+    <!-- =================================================================
+         VIEW 0: PUBLIC SAAS LANDING PAGE
+         ================================================================= -->
+    <section id="view-landing" class="view-panel" aria-labelledby="landing-hero-title">
+      <div class="landing-hero">
+        <span class="hero-eyebrow">&#9679; Multi-Tenant Recruiting Intelligence &middot; v3.0</span>
+        <h1 id="landing-hero-title" class="hero-title">Screen hundreds of resumes in seconds — with zero black-box guesswork.</h1>
+        <p class="hero-desc">
+          TalentRank Pro parses PDF, table-based DOCX, and TXT resumes against any job description using a transparent 5-signal NLP engine, canonical skill taxonomy, bias-aware Blind Mode, and team hiring workflows.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary btn-lg" id="btn-hero-start">Create Free Workspace</button>
+          <button type="button" class="btn btn-soft btn-lg" id="btn-hero-demo">Try Live Sandbox Demo &rarr;</button>
+        </div>
+        <div class="hero-trust">
+          <span>&#10003; 163 canonical tech &amp; product skills</span>
+          <span>&#10003; Tenant-isolated workspaces &amp; RBAC</span>
+          <span>&#10003; PDF, Excel, HTML &amp; CSV reports</span>
+          <span>&#10003; Works with SQLite or PostgreSQL</span>
+        </div>
+      </div>
+
+      <div id="features-section" class="landing-section">
+        <h2 class="section-heading">Built for fair, auditable hiring decisions</h2>
+        <p class="section-sub">Every candidate rank includes full signal breakdowns, matched vs. missing skills, and quoted resume evidence.</p>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon">5&Sigma;</div>
+            <h3>Explainable 5-Signal Scoring</h3>
+            <p>Combine required/preferred skills, sublinear TF-IDF contextual similarity, merged non-overlapping experience, education/certs, and quantified impact — tunable live per role.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">&#9672;</div>
+            <h3>Bias-Aware Blind Screening</h3>
+            <p>One toggle redacts candidate names, emails, phones, locations, and profile URLs across rankings, drawers, comparisons, briefs, and exports without changing scores.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">&#8862;</div>
+            <h3>Multi-Format &amp; Team Ready</h3>
+            <p>Parses PyMuPDF + embedded links, DOCX tables, headers/footers, and catches duplicates. Invite recruiters, assign roles, issue API keys, and track immutable audit logs.</p>
+          </article>
+        </div>
+      </div>
+
+      <div id="pricing-section" class="landing-section">
+        <h2 class="section-heading">Simple, transparent workspace pricing</h2>
+        <p class="section-sub">Start free with 5 runs every month. Upgrade seamlessly when your hiring pipeline grows.</p>
+        <div id="landing-pricing-grid" class="pricing-grid"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         VIEW 1: SCREENING STUDIO
+         ================================================================= -->
+    <section id="view-studio" class="view-panel" hidden aria-labelledby="studio-heading">
+      <div class="page-intro">
+        <div>
+          <h1 id="studio-heading" class="page-title">Screen &amp; rank resumes with full explainability</h1>
+          <p class="page-subtitle">
+            Upload PDF, DOCX (including table layouts), TXT, or pasted resumes against any job description — saved privately inside your workspace.
+          </p>
+        </div>
+        <div class="quick-bar">
+          <button type="button" class="btn btn-soft" id="btn-quick-demo">Run 6-Resume Demo</button>
+        </div>
+      </div>
+
+      <form id="screening-form" class="studio-grid" novalidate>
+        <div class="studio-col">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">1. Job Description</h2>
+                <p class="card-caption">Paste a role description or pick a saved template to auto-extract required vs. preferred skills.</p>
+              </div>
+              <div class="quick-bar">
+                <select id="template-picker" class="select" style="width:auto;max-width:290px;" aria-label="Load job template">
+                  <option value="">Load template…</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-bottom:12px;">
+              <div class="field">
+                <label class="field-label" for="job-title-input">Role Title (optional override)</label>
+                <input id="job-title-input" class="input" type="text" placeholder="Auto-detected from JD">
+              </div>
+              <div class="field">
+                <label class="field-label" for="run-title-input">Run Name (optional)</label>
+                <input id="run-title-input" class="input" type="text" placeholder="e.g., Q1 Backend Shortlist">
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="jd-textarea">
+                <span>Job Description Text</span>
+                <span id="jd-word-count" class="tabular" style="font-weight:500;color:var(--ink-muted);">0 words</span>
+              </label>
+              <textarea id="jd-textarea" class="textarea" rows="12" required
+                placeholder="Paste the job title, responsibilities, Required Qualifications, and Preferred Skills here…"></textarea>
+            </div>
+
+            <div id="jd-live-preview" class="jd-preview" aria-live="polite">
+              <div style="font-size:12.5px;color:var(--ink-muted);">
+                Live JD analyzer will detect required vs. preferred skills, minimum experience, and degree criteria as you type.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-col">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">2. Candidate Resumes</h2>
+                <p class="card-caption">PDF, DOCX, TXT, MD &middot; max 10 MB each (batch capped by workspace plan).</p>
+              </div>
+              <button type="button" class="btn btn-sm" id="btn-add-pasted">+ Paste Text</button>
+            </div>
+
+            <input id="file-input" type="file" multiple accept=".pdf,.docx,.txt,.md" class="sr-only" aria-label="Upload resume files">
+            <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Drop resume files here or click to browse">
+              <div class="dropzone-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <div class="dropzone-title">Drop resumes here or click to browse</div>
+              <div class="dropzone-sub">Extracts text, tables, headers, hyperlinks &amp; detects duplicates</div>
+            </div>
+
+            <div class="sample-toggle-card">
+              <div>
+                <strong>Include built-in sample pack (6 resumes)</strong>
+                <span>3 PDFs, 2 DOCXs (incl. table layout), 1 TXT control resume</span>
+              </div>
+              <label class="switch-row">
+                <input type="checkbox" id="use-samples-checkbox">
+                <span class="sr-only">Include built-in sample pack</span>
+              </label>
+            </div>
+
+            <div id="file-list" class="file-list" aria-live="polite"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">3. Scoring Weights</h2>
+                <p class="card-caption">Relative importance — normalized automatically to 100%.</p>
+              </div>
+            </div>
+
+            <div class="preset-row" id="studio-presets">
+              <button type="button" class="preset-btn active" data-preset="balanced">Balanced</button>
+              <button type="button" class="preset-btn" data-preset="skills_first">Skills-First</button>
+              <button type="button" class="preset-btn" data-preset="experience_first">Experience-First</button>
+              <button type="button" class="preset-btn" data-preset="academic">Academic</button>
+            </div>
+
+            <div class="slider-list" id="studio-sliders"></div>
+            <div class="weight-bar-preview" id="studio-weight-bar" aria-hidden="true"></div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+              <label class="switch-row" for="studio-blind-checkbox">
+                <input type="checkbox" id="studio-blind-checkbox">
+                <span>Blind Screening Mode <small style="color:var(--ink-muted);font-weight:400;">(redact names &amp; PII)</small></span>
+              </label>
+            </div>
+
+            <div class="studio-cta" style="margin-top:16px;">
+              <button type="submit" class="btn btn-primary btn-lg" id="btn-run-screening">Rank Candidates</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- =================================================================
+         VIEW 2: RESULTS & ANALYTICS
+         ================================================================= -->
+    <section id="view-results" class="view-panel" hidden aria-labelledby="results-heading">
+      <div id="sandbox-banner" class="sandbox-banner" hidden>
+        <span><strong>Sandbox Preview:</strong> Viewing non-persisted demo results. Sign up free to upload your own resumes, save notes, and export reports.</span>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-sandbox-signup">Create Free Workspace</button>
+      </div>
+
+      <div id="results-empty" class="empty-state">
+        <h3>No screening run loaded yet</h3>
+        <p>Start a screening run in Studio — or run the 6-resume sample pack in one click.</p>
+        <button type="button" class="btn btn-primary" id="btn-results-demo">Launch Instant Demo</button>
+      </div>
+
+      <div id="results-content" hidden>
+        <div class="page-intro">
+          <div>
+            <h1 id="results-heading" class="page-title">—</h1>
+            <p class="page-subtitle" id="results-meta">—</p>
+          </div>
+          <div class="results-header-actions">
+            <label class="switch-row btn btn-sm" style="cursor:pointer;">
+              <input type="checkbox" id="results-blind-toggle">
+              <span>Blind Mode</span>
+            </label>
+            <button type="button" class="btn btn-sm" id="btn-compare-selected" disabled>
+              Compare (<span id="compare-count">0</span>)
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-export-trigger" popovertarget="export-menu" style="anchor-name:--export-btn;">
+              Export &#9662;
+            </button>
+          </div>
+        </div>
+
+        <div id="export-menu" class="export-menu" popover="auto" role="menu" aria-label="Export formats" style="position-anchor:--export-btn;">
+          <button type="button" class="menu-item" role="menuitem" data-export="xlsx">Excel Workbook <span class="fmt-tag">PRO &middot; .xlsx</span></button>
+          <button type="button" class="menu-item" role="menuitem" data-export="pdf">Executive Summary <span class="fmt-tag">PRO &middot; .pdf</span></button>
+          <button type="button" class="menu-item" role="menuitem" data-export="html">Standalone Report <span class="fmt-tag">.html</span></button>
+          <button type="button" class="menu-item" role="menuitem" data-export="csv">Spreadsheet Data <span class="fmt-tag">.csv</span></button>
+          <button type="button" class="menu-item" role="menuitem" data-export="json">Structured JSON <span class="fmt-tag">.json</span></button>
+        </div>
+
+        <div id="failed-files-banner" class="notice-banner" hidden></div>
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <div class="analytics-grid">
+          <div class="card chart-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Score Distribution</h2>
+                <p class="card-caption">Candidate spread across composite score bands.</p>
+              </div>
+            </div>
+            <div id="chart-histogram"></div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Top Skill Coverage &amp; Gaps</h2>
+                <p class="card-caption">Percentage of screened pool matching each JD skill.</p>
+              </div>
+            </div>
+            <div id="chart-skill-gaps"></div>
+          </div>
+        </div>
+
+        <div class="card chart-card" style="margin-bottom:18px;" id="heatmap-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Candidate &times; Skill Coverage Matrix</h2>
+              <p class="card-caption">Teal headers denote required skills; filled cells confirm canonical match.</p>
+            </div>
+          </div>
+          <div id="chart-heatmap" class="matrix-scroll"></div>
+        </div>
+
+        <details class="reweight-details" id="reweight-panel">
+          <summary>
+            <span>Tune scoring weights live &amp; re-rank instantaneously</span>
+            <span id="reweight-summary-badge" class="chip chip-req tabular">—</span>
+          </summary>
+          <div class="reweight-body">
+            <div class="reweight-sliders" id="reweight-sliders"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <div class="preset-row" id="reweight-presets" style="margin:0;">
+                <button type="button" class="preset-btn" data-preset="balanced">Balanced</button>
+                <button type="button" class="preset-btn" data-preset="skills_first">Skills-First</button>
+                <button type="button" class="preset-btn" data-preset="experience_first">Experience-First</button>
+                <button type="button" class="preset-btn" data-preset="academic">Academic</button>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-apply-reweight">Apply &amp; Re-Rank</button>
+            </div>
+          </div>
+        </details>
+
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input type="search" id="results-search" class="input search-input" placeholder="Search candidate or skill…" aria-label="Search candidates">
+            <select id="filter-verdict" class="select" style="width:auto;" aria-label="Filter by match tier">
+              <option value="all">All tiers</option>
+              <option value="Strong Match">Strong Match</option>
+              <option value="Good Fit">Good Fit</option>
+              <option value="Potential">Potential</option>
+              <option value="Low Match">Low Match</option>
+            </select>
+            <select id="filter-status" class="select" style="width:auto;" aria-label="Filter by recruiter status">
+              <option value="all">All statuses</option>
+              <option value="new">New</option>
+              <option value="shortlisted">Shortlisted</option>
+              <option value="interview">Interview</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+          <div class="toolbar-right">
+            <span id="results-showing-count" class="tabular" style="font-size:12.5px;color:var(--ink-muted);"></span>
+          </div>
+        </div>
+
+        <div id="sort-live-status" role="status" class="sr-only"></div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="candidates-table-caption">
+          <table class="data-table" id="candidates-table">
+            <caption id="candidates-table-caption">Ranked candidates — click column headers to sort, select 2–4 rows to compare, or click a name for deep-dive evidence.</caption>
+            <thead>
+              <tr>
+                <th scope="col" style="width:38px;"><span class="sr-only">Select</span></th>
+                <th scope="col" data-type="number" aria-sort="ascending">
+                  <button type="button" class="sort-btn" data-sort-col="rank" aria-description="Sortable">Rank <span class="sort-icon" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col" data-type="text">
+                  <button type="button" class="sort-btn" data-sort-col="name" aria-description="Sortable">Candidate <span class="sort-icon" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" class="sort-btn" data-sort-col="score" aria-description="Sortable">Score <span class="sort-icon" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col" data-type="text">
+                  <button type="button" class="sort-btn" data-sort-col="verdict" aria-description="Sortable">Tier <span class="sort-icon" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" class="sort-btn" data-sort-col="req_pct" aria-description="Sortable">Req Skills <span class="sort-icon" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" class="sort-btn" data-sort-col="exp" aria-description="Sortable">Exp <span class="sort-icon" aria-hidden="true"></span></button>
+                </th>
+                <th scope="col">Pipeline Status</th>
+                <th scope="col">Details</th>
+              </tr>
+            </thead>
+            <tbody id="candidates-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         VIEW 3: HISTORY & PIPELINE
+         ================================================================= -->
+    <section id="view-history" class="view-panel" hidden aria-labelledby="history-heading">
+      <div class="page-intro">
+        <div>
+          <h1 id="history-heading" class="page-title">Screening History</h1>
+          <p class="page-subtitle">Workspace-isolated runs persisted in SQLite/PostgreSQL with full candidate notes and instant re-scoring.</p>
+        </div>
+        <div class="quick-bar">
+          <input type="search" id="history-search" class="input search-input" placeholder="Search runs…" aria-label="Search screening history">
+        </div>
+      </div>
+      <div id="history-grid" class="runs-grid"></div>
+    </section>
+
+    <!-- =================================================================
+         VIEW 4: TEMPLATES & SKILL LAB
+         ================================================================= -->
+    <section id="view-templates" class="view-panel" hidden aria-labelledby="templates-heading">
+      <div class="page-intro">
+        <div>
+          <h1 id="templates-heading" class="page-title">Job Templates &amp; Engine Lab</h1>
+          <p class="page-subtitle">Manage reusable Job Descriptions and inspect how the taxonomy normalizer and 5-signal ranking engine operate.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-new-template">+ New Template</button>
+      </div>
+
+      <div id="templates-grid" class="templates-grid"></div>
+
+      <div class="lab-grid">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Live Skill Extractor Lab</h2>
+              <p class="card-caption">Paste any snippet to inspect alias canonicalization (e.g., <code>k8s, reactjs, psql, C++, .NET, Go</code>).</p>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label for="lab-input" class="sr-only">Text to analyze</label>
+            <textarea id="lab-input" class="textarea" style="min-height:130px;">Built REST APIs with FastAPI, Go, and PostgreSQL (psql). Deployed k8s clusters on AWS with Terraform and GitHub Actions CI/CD. Frontend in reactjs + TypeScript.</textarea>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" id="btn-lab-analyze">Extract Canonical Skills</button>
+          <div id="lab-output" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">5-Signal Hybrid Scoring Model</h2>
+              <p class="card-caption" id="lab-taxonomy-meta">Transparent, deterministic scoring — tunable per role.</p>
+            </div>
+          </div>
+          <div class="formula-list">
+            <div class="formula-item"><span class="formula-dot seg-skills"></span><div><strong>Skills Match (40% default)</strong><div class="card-caption">76% required + 24% preferred canonical skills + domain category alignment credit.</div></div></div>
+            <div class="formula-item"><span class="formula-dot seg-similarity"></span><div><strong>Contextual Fit (25% default)</strong><div class="card-caption">Sublinear TF-IDF (unigrams + bigrams) cosine blending full text with section-weighted core text + keyphrase ratio.</div></div></div>
+            <div class="formula-item"><span class="formula-dot seg-experience"></span><div><strong>Experience Relevance (15% default)</strong><div class="card-caption">Merged non-overlapping date ranges vs. JD minimum years + role-title token fit.</div></div></div>
+            <div class="formula-item"><span class="formula-dot seg-education"></span><div><strong>Education &amp; Certs (10% default)</strong><div class="card-caption">Degree hierarchy fulfillment, academic field alignment, and recognized certifications.</div></div></div>
+            <div class="formula-item"><span class="formula-dot seg-quality"></span><div><strong>Profile Impact (10% default)</strong><div class="card-caption">Quantified results (%, $, multipliers), strong action verbs, structural completeness, and links.</div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         VIEW 5: WORKSPACE SETTINGS & ADMIN
+         ================================================================= -->
+    <section id="view-settings" class="view-panel" hidden aria-labelledby="settings-heading">
+      <div class="page-intro">
+        <div>
+          <h1 id="settings-heading" class="page-title">Workspace Settings</h1>
+          <p class="page-subtitle">Manage your account, plan usage, billing, team roles, developer API keys, and audit logs.</p>
+        </div>
+      </div>
+
+      <div class="settings-tabs" role="tablist" aria-label="Settings sections">
+        <button type="button" class="settings-tab active" data-stab="profile">Profile &amp; Workspace</button>
+        <button type="button" class="settings-tab" data-stab="billing">Usage &amp; Billing</button>
+        <button type="button" class="settings-tab" data-stab="team">Team &amp; Roles</button>
+        <button type="button" class="settings-tab" data-stab="keys">API Keys</button>
+        <button type="button" class="settings-tab" data-stab="audit">Audit Log</button>
+      </div>
+
+      <!-- Profile -->
+      <div id="spanel-profile" class="settings-panel">
+        <div class="lab-grid" style="margin-top:0;">
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:14px;">Profile &amp; Organization <span id="prof-role" class="plan-badge" style="margin-left:auto;">OWNER</span></h2>
+            <form id="profile-form" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="field"><label class="field-label" for="prof-full-name">Full Name</label><input id="prof-full-name" class="input" required minlength="2"></div>
+              <div class="field"><label class="field-label" for="prof-email">Email Address</label><input id="prof-email" class="input" disabled></div>
+              <div class="field"><label class="field-label" for="prof-org-name">Workspace Name</label><input id="prof-org-name" class="input" minlength="2"></div>
+              <div><button type="submit" class="btn btn-primary btn-sm">Save Changes</button></div>
+            </form>
+          </div>
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:14px;">Change Password</h2>
+            <form id="password-form" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="field"><label class="field-label" for="pw-current">Current Password</label><input id="pw-current" type="password" class="input" required></div>
+              <div class="field"><label class="field-label" for="pw-new">New Password (min 8 chars)</label><input id="pw-new" type="password" class="input" required minlength="8"></div>
+              <div><button type="submit" class="btn btn-soft btn-sm">Update Password</button></div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Billing -->
+      <div id="spanel-billing" class="settings-panel" hidden>
+        <div id="billing-usage-grid" class="usage-grid"></div>
+        <div id="billing-status-note" class="notice-banner" style="background:var(--bg-subtle);border-color:var(--border-strong);"></div>
+        <div id="billing-plans-grid" class="pricing-grid"></div>
+      </div>
+
+      <!-- Team -->
+      <div id="spanel-team" class="settings-panel" hidden>
+        <div class="card" id="invite-card" style="margin-bottom:16px;">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Invite Teammate</h2>
+              <p class="card-caption" id="team-seat-meta">—</p>
+            </div>
+          </div>
+          <form id="invite-form" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
+            <div class="field" style="flex:1;min-width:220px;"><label class="field-label" for="inv-email">Email</label><input id="inv-email" type="email" class="input" placeholder="colleague@company.com" required></div>
+            <div class="field" style="width:160px;"><label class="field-label" for="inv-role">Role</label>
+              <select id="inv-role" class="select">
+                <option value="recruiter">Recruiter</option>
+                <option value="admin">Admin</option>
+                <option value="viewer">Viewer (read-only)</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Generate Invite Link</button>
+          </form>
+          <div id="invite-result" hidden style="margin-top:12px;font-size:13px;"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <h2 class="card-title" style="margin-bottom:12px;">Active Members</h2>
+          <div style="overflow-x:auto;">
+            <table class="compare-table">
+              <thead><tr><th>Member</th><th>Role</th><th>Last Login</th><th>Action</th></tr></thead>
+              <tbody id="team-members-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:10px;">Pending Invitations</h2>
+          <div id="pending-invites-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </div>
+
+      <!-- API Keys -->
+      <div id="spanel-keys" class="settings-panel" hidden>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Create Developer API Key</h2>
+              <p class="card-caption" id="keys-limit-meta">Authenticate REST integrations with <code>X-API-Key</code>.</p>
+            </div>
+          </div>
+          <form id="apikey-form" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
+            <div class="field" style="flex:1;min-width:220px;"><label class="field-label" for="apikey-name">Key Label</label><input id="apikey-name" class="input" placeholder="e.g., Greenhouse ATS Sync" required minlength="2"></div>
+            <button type="submit" class="btn btn-primary">Create Key</button>
+          </form>
+          <div id="apikey-reveal" hidden style="margin-top:12px;font-size:13px;"></div>
+          <pre class="code-snippet" style="margin-top:14px;">curl -H "X-API-Key: trp_live_YOUR_KEY" https://your-domain.com/api/runs</pre>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:12px;">Active Keys</h2>
+          <div style="overflow-x:auto;">
+            <table class="compare-table">
+              <thead><tr><th>Name</th><th>Prefix</th><th>Last Used</th><th>Action</th></tr></thead>
+              <tbody id="keys-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audit Log -->
+      <div id="spanel-audit" class="settings-panel" hidden>
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:12px;">Workspace Audit Trail</h2>
+          <div style="overflow-x:auto;">
+            <table class="compare-table">
+              <thead><tr><th>Timestamp</th><th>Action</th><th>Actor</th><th>Detail</th></tr></thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span><strong>TalentRank Pro</strong> (SaaS v3) &middot; Built by Anurag Pandey</span>
+      <div class="footer-links">
+        <a href="/api/docs" target="_blank" rel="noopener">API Docs</a>
+        <a href="https://github.com/Anurag637/Resume-Screening-and-Ranking" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/anurag-pandey-15559534a" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================
+       NATIVE DIALOGS
+       =================================================================== -->
+
+  <!-- Auth Dialog (Login / Register) -->
+  <dialog id="auth-dialog" class="modal-md" style="max-width:440px;" closedby="any" aria-labelledby="auth-dialog-title">
+    <div class="dialog-head">
+      <h1 id="auth-dialog-title" class="dialog-title">Welcome back</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close">&times;</button></form>
+    </div>
+    <div class="dialog-body">
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="auth-tab-login" class="auth-tab active">Log In</button>
+        <button type="button" id="auth-tab-register" class="auth-tab">Sign Up Free</button>
+      </div>
+
+      <form id="login-form" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field"><label class="field-label" for="login-email">Email</label><input id="login-email" type="email" class="input" autocomplete="email" required></div>
+        <div class="field"><label class="field-label" for="login-password">Password</label><input id="login-password" type="password" class="input" autocomplete="current-password" required></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px;">Sign In</button>
+      </form>
+
+      <form id="register-form" hidden style="display:flex;flex-direction:column;gap:12px;">
+        <input type="hidden" id="reg-invite">
+        <div class="field"><label class="field-label" for="reg-name">Full Name</label><input id="reg-name" type="text" class="input" autocomplete="name" required minlength="2"></div>
+        <div class="field"><label class="field-label" for="reg-email">Work Email</label><input id="reg-email" type="email" class="input" autocomplete="email" required></div>
+        <div class="field"><label class="field-label" for="reg-password">Password (min 8 chars)</label><input id="reg-password" type="password" class="input" autocomplete="new-password" required minlength="8"></div>
+        <div class="field" id="reg-workspace-wrap"><label class="field-label" for="reg-workspace">Workspace / Company Name (optional)</label><input id="reg-workspace" type="text" class="input" placeholder="e.g., Acme Recruiting"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px;">Create Free Workspace</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Upgrade Prompt Dialog -->
+  <dialog id="upgrade-dialog" class="modal-md" style="max-width:440px;" closedby="any" aria-labelledby="upgrade-title">
+    <div class="dialog-head">
+      <h1 id="upgrade-title" class="dialog-title">Upgrade to <span id="upgrade-plan-name">Pro</span></h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close">&times;</button></form>
+    </div>
+    <div class="dialog-body">
+      <p id="upgrade-message" style="margin:0;color:var(--ink-secondary);"></p>
+    </div>
+    <div class="dialog-foot">
+      <form method="dialog"><button type="submit" class="btn">Maybe Later</button></form>
+      <button type="button" class="btn btn-primary" id="btn-upgrade-go">View Plans &amp; Billing</button>
+    </div>
+  </dialog>
+
+  <!-- Candidate Deep-Dive Drawer -->
+  <dialog id="candidate-drawer" class="drawer" closedby="any" aria-labelledby="drawer-cand-name">
+    <div class="dialog-head">
+      <div>
+        <h1 id="drawer-cand-name" class="dialog-title">Candidate</h1>
+        <div id="drawer-cand-meta" style="font-size:12.5px;color:var(--ink-secondary);margin-top:4px;"></div>
+      </div>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close candidate details">&times;</button></form>
+    </div>
+    <div class="dialog-body" id="drawer-body"></div>
+  </dialog>
+
+  <!-- Side-by-Side Compare Modal -->
+  <dialog id="compare-dialog" class="modal-lg" closedby="any" aria-labelledby="compare-title">
+    <div class="dialog-head">
+      <div>
+        <h1 id="compare-title" class="dialog-title">Candidate Comparison</h1>
+        <div id="compare-sub" style="font-size:12.5px;color:var(--ink-secondary);margin-top:2px;">Side-by-side signals, experience, and required skill coverage.</div>
+      </div>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close comparison">&times;</button></form>
+    </div>
+    <div class="dialog-body" id="compare-body"></div>
+  </dialog>
+
+  <!-- Paste Resume Modal -->
+  <dialog id="paste-dialog" class="modal-md" closedby="any" aria-labelledby="paste-title">
+    <div class="dialog-head">
+      <h1 id="paste-title" class="dialog-title">Paste Resume Text</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close">&times;</button></form>
+    </div>
+    <form id="paste-form">
+      <div class="dialog-body">
+        <div class="field"><label class="field-label" for="paste-name">Label / Filename</label><input id="paste-name" class="input" type="text" placeholder="e.g., Rahul_Verma.txt" required></div>
+        <div class="field"><label class="field-label" for="paste-text">Resume Content</label><textarea id="paste-text" class="textarea" rows="10" placeholder="Paste full resume text…" required></textarea></div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn" id="btn-paste-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add to Batch</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Job Template Modal -->
+  <dialog id="template-dialog" class="modal-md" closedby="any" aria-labelledby="template-modal-title">
+    <div class="dialog-head">
+      <h1 id="template-modal-title" class="dialog-title">Job Template</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close">&times;</button></form>
+    </div>
+    <form id="template-form">
+      <input type="hidden" id="tpl-edit-id">
+      <div class="dialog-body">
+        <div class="field"><label class="field-label" for="tpl-title">Job Title</label><input id="tpl-title" class="input" type="text" required minlength="2"></div>
+        <div class="form-row-2">
+          <div class="field"><label class="field-label" for="tpl-dept">Department</label><input id="tpl-dept" class="input" type="text" value="Engineering"></div>
+          <div class="field"><label class="field-label" for="tpl-level">Level</label><input id="tpl-level" class="input" type="text" value="Mid-Senior"></div>
+        </div>
+        <div class="field"><label class="field-label" for="tpl-desc">Job Description</label><textarea id="tpl-desc" class="textarea" rows="9" required minlength="20"></textarea></div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn" id="btn-tpl-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Template</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Confirmation Modal -->
+  <dialog id="confirm-dialog" class="modal-md" style="max-width:440px;" aria-labelledby="confirm-title">
+    <div class="dialog-head"><h1 id="confirm-title" class="dialog-title">Confirm Action</h1></div>
+    <div class="dialog-body"><p id="confirm-message" style="margin:0;color:var(--ink-secondary);"></p></div>
+    <form method="dialog" class="dialog-foot">
+      <button type="submit" value="cancel" class="btn" autofocus>Cancel</button>
+      <button type="submit" value="confirm" class="btn btn-danger" id="confirm-ok-btn">Delete</button>
+    </form>
+  </dialog>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
