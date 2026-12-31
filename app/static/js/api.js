@@ -1,5 +1,5 @@
 /**
- * API client for TalentRank Pro (Free v3.1) — email/password JWT cookie sessions.
+ * API client for TalentRank Pro — email/password JWT cookie sessions.
  */
 
 async function request(url, options = {}) {

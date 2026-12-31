@@ -1,5 +1,5 @@
 /**
- * TalentRank Pro SaaS (v3) — Interactive SPA Controller
+ * TalentRank Pro — Interactive SPA Controller
  */
 
 import { api } from "./api.js";
