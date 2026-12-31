@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import hmac
 import re
 import secrets
 from datetime import UTC, datetime, timedelta
@@ -93,13 +92,6 @@ def generate_invite_token() -> tuple[str, str]:
 
 def hash_token(raw: str) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
-
-
-def verify_razorpay_signature(body_bytes: bytes, signature: str, secret: str) -> bool:
-    if not signature or not secret:
-        return False
-    expected = hmac.new(secret.encode("utf-8"), body_bytes, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(expected, signature.strip())
 
 
 def has_min_role(user_role: str, required_role: str) -> bool:

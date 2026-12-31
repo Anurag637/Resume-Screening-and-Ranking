@@ -1802,34 +1802,8 @@ dialog.modal-md[open] {
 }
 
 /* =========================================================================
-   SaaS Landing Page, Auth Modal, Plan Badges & Settings Console (v3)
+   Landing Page, Email Auth Modal & Workspace Settings Console (Free v3.1)
    ========================================================================= */
-
-.plan-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 9px;
-  border-radius: var(--r-full);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-subtle);
-  color: var(--ink-secondary);
-}
-
-.plan-badge.pro {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: var(--accent);
-}
-
-.plan-badge.enterprise {
-  background: var(--info-soft);
-  border-color: var(--info-border);
-  color: var(--info);
-}
 
 .user-chip {
   display: inline-flex;
@@ -1991,60 +1965,6 @@ dialog.modal-md[open] {
   line-height: 1.5;
 }
 
-.pricing-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  align-items: stretch;
-}
-
-.pricing-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  padding: 24px;
-  box-shadow: var(--shadow-sm);
-}
-
-.pricing-card.featured {
-  border-color: var(--accent);
-  box-shadow: 0 12px 32px -12px color-mix(in srgb, var(--accent) 32%, transparent);
-}
-
-.price-amount {
-  font-size: 36px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-  margin: 12px 0 4px;
-}
-
-.price-amount span {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--ink-muted);
-}
-
-.feature-list {
-  list-style: none;
-  padding: 0;
-  margin: 16px 0 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 13.5px;
-  color: var(--ink-secondary);
-}
-
-.feature-list li::before {
-  content: "✓ ";
-  color: var(--accent);
-  font-weight: 800;
-}
-
 /* Auth Modal Tabs */
 .auth-tabs {
   display: grid;
@@ -2153,8 +2073,7 @@ dialog.modal-md[open] {
 }
 
 @media (max-width: 960px) {
-  .feature-grid,
-  .pricing-grid {
+  .feature-grid {
     grid-template-columns: 1fr;
   }
   .usage-grid {

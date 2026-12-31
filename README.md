@@ -1,26 +1,26 @@
-# TalentRank Pro (SaaS v3)
+# TalentRank Pro (Free v3.1)
 
-**Multi-tenant SaaS platform for explainable, bias-aware Resume Screening & Ranking** — transformed from the original single-file Streamlit prototype (`Anurag637/Resume-Screening-and-Ranking`) into a production-ready **FastAPI + SQLAlchemy 2.0 (SQLite / PostgreSQL) + Hybrid NLP + Modern Web SPA** product.
+**100% Free, multi-tenant Resume Screening & Ranking platform** — transformed from the original single-file Streamlit prototype (`Anurag637/Resume-Screening-and-Ranking`) into a production-ready **FastAPI + SQLAlchemy 2.0 (SQLite / PostgreSQL) + Hybrid NLP + Modern Web SPA** product with **Email Sign Up & Log In**.
 
 ![CI](https://github.com/Anurag637/Resume-Screening-and-Ranking/actions/workflows/ci.yml/badge.svg)
 
 ---
 
-## SaaS Capabilities (v3.0)
+## Platform Features (100% Free — No Payments or Paywalls)
 
-- **Multi-Tenant Accounts & Workspaces:** Registration, login, logout, profile updates, password changes, salted `bcrypt` password hashing, and signed `HttpOnly` JWT session cookies (`PyJWT`). Every run, candidate, template, API key, and audit log is strictly isolated by `org_id`.
-- **Role-Based Access Control (RBAC):** `owner`, `admin`, `recruiter`, and `viewer` roles with expiring single-use workspace invite links (`/?invite=<token>`).
-- **Plans, Quotas & Billing Hooks:** `Starter (Free)`, `Pro`, and `Enterprise` tiers enforcing monthly runs, batch size, templates, team seats, API keys, and PDF/Excel export entitlements (`HTTP 402` upgrade prompts). Includes production-ready **Razorpay** order creation + HMAC-SHA256 webhook verification.
-- **Developer API Keys:** Create/revoke `trp_live_...` keys (SHA-256 hashed in DB) to authenticate ATS/Zapier integrations via `X-API-Key`.
-- **Immutable Audit Trail & Rate Limiting:** Tracks workspace events (auth, runs, blind mode, exports, invites, billing, keys) plus sliding-window IP rate limits on auth & screening routes.
-- **Public Live Sandbox Demo:** Guests can test the 6-resume ranking demo straight from the landing page with zero signup friction.
-- **Database Portability:** Works with **SQLite** locally out of the box and switches seamlessly to **PostgreSQL** in production via `DATABASE_URL` (auto-normalizing Render/Railway `postgres://` URLs).
+- **Email Sign Up & Log In:** Create a private workspace using just your name, email, and password (`bcrypt` salted hashing + signed `HttpOnly` JWT session cookies).
+- **Multi-Tenant Isolation:** Every screening run, candidate, template, API key, and audit log is strictly isolated by `org_id`.
+- **All Features Unlocked Free:** No credit card, no pricing tiers, no billing gateway — unlimited runs, up to 100 resumes per batch, all 5 exports (**CSV, HTML, JSON, Excel `.xlsx`, Executive PDF**), Blind Screening Mode, team seats, and developer API keys.
+- **Team Collaboration & RBAC:** `owner`, `admin`, `recruiter`, and `viewer` roles with expiring single-use invite links (`/?invite=<token>`).
+- **Developer API Keys:** Issue/revoke SHA-256 hashed `trp_live_...` keys (`X-API-Key` header) for ATS or automation workflows.
+- **Public Live Sandbox Demo:** Visitors can test the 6-resume ranking demo straight from the landing page before signing up.
+- **Database Portability:** Works out of the box with **SQLite** locally and switches seamlessly to **PostgreSQL** in production via `DATABASE_URL` (auto-normalizing `postgres://` URLs).
 
 ---
 
 ## Screening & Ranking Engine
 
-| Area | Legacy v1 (`app.py`) | TalentRank Pro SaaS v3 |
+| Area | Legacy v1 (`app.py`) | TalentRank Pro (v3.1) |
 | --- | --- | --- |
 | **Parsing** | Basic PDF + DOCX paragraphs | **PyMuPDF** (+ `pypdf` fallback + links), **DOCX paragraphs/tables/headers/footers/links**, TXT/MD, SHA-256 duplicate detection, encrypted/scanned PDF warnings |
 | **Skills** | Simple stopword removal | **163 canonical skills**, alias normalization (`k8s` → `Kubernetes`, `reactjs` → `React`, `psql` → `PostgreSQL`), symbol-safe regex (`C++`, `C#`, `.NET`, `CI/CD`), ambiguity guards (`Go`, `R`, `Java`, `React Native`) |
@@ -37,9 +37,8 @@
 flowchart LR
     Guest["Landing Page & Public Sandbox"]
     App["Authenticated SPA (Studio / Results / History / Templates / Settings)"]
-    API["FastAPI SaaS API + Rate Limiter + Security Headers"]
-    Auth["Auth / RBAC / API Keys (bcrypt + JWT)"]
-    Quota["Plans, Quotas & Razorpay Webhook"]
+    API["FastAPI API + Rate Limiter + Security Headers"]
+    Auth["Email Auth / RBAC / API Keys (bcrypt + JWT)"]
     NLP["Parser + 163-Skill Taxonomy + 5-Signal Ranker"]
     DB["SQLAlchemy 2.0 (SQLite / PostgreSQL)"]
     EXP["Exporter (CSV, HTML, JSON, XLSX, PDF)"]
@@ -47,7 +46,6 @@ flowchart LR
     Guest --> API
     App --> API
     API --> Auth
-    API --> Quota
     API --> NLP --> DB
     API --> EXP
 ```
@@ -79,7 +77,7 @@ This repo ships with [render.yaml](render.yaml).
 1. Go to [render.com](https://render.com) → **New +** → **Blueprint** → select `Anurag637/Resume-Screening-and-Ranking`.
 2. Render automatically provisions the **Docker web service** (`talentrank-pro`), **PostgreSQL database** (`talentrank-db`), `JWT_SECRET_KEY`, and `/api/ready` healthcheck.
 3. Set `APP_PUBLIC_URL` and `CORS_ORIGINS` to your deployed `https://<service>.onrender.com` URL.
-4. *(Optional)* Add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, and/or `GEMINI_API_KEY`.
+4. *(Optional)* Add `GEMINI_API_KEY` to upgrade offline candidate briefs to Gemini AI.
 
 ### Option B — Railway
 Ships with [railway.json](railway.json) and non-root [Dockerfile](Dockerfile). Connect the GitHub repo, attach a PostgreSQL plugin (`DATABASE_URL` auto-injected), set `APP_ENV=production`, `COOKIE_SECURE=true`, `JWT_SECRET_KEY`, `APP_PUBLIC_URL`, and `CORS_ORIGINS`.
@@ -96,9 +94,7 @@ Ships with [railway.json](railway.json) and non-root [Dockerfile](Dockerfile). C
 | `COOKIE_SECURE` | Yes | `true` on HTTPS deployments |
 | `APP_PUBLIC_URL` | Yes | Public origin URL (used for team invite links) |
 | `CORS_ORIGINS` | Yes | Comma-separated allowed origins |
-| `RAZORPAY_KEY_ID` / `SECRET` / `WEBHOOK_SECRET` | Optional | Enables real Razorpay order checkout & webhook upgrades |
 | `GEMINI_API_KEY` | Optional | Upgrades candidate briefs to Gemini AI |
-| `DEV_ALLOW_PLAN_SWITCH` | Keep `false` | Local demo flag only — never enable in production |
 
 ---
 

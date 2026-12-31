@@ -1,21 +1,17 @@
-"""SaaS Auth, Workspace, Team, Billing, API Keys, and Audit Log endpoints."""
+"""Authentication (Email & Password), Workspace, Usage, Team, API Keys, and Audit Log endpoints."""
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Response
 
 from app.api.deps import get_current_user, get_optional_user, get_repo, require_role
 from app.core.config import settings
-from app.core.plans import get_plan, list_plans
 from app.core.schemas import (
     ApiKeyCreateRequest,
     AuthContext,
     ChangePasswordRequest,
-    CheckoutRequest,
-    DevPlanSwitchRequest,
     InviteCreateRequest,
     LoginRequest,
     ProfileUpdateRequest,
@@ -27,14 +23,11 @@ from app.core.security import (
     set_session_cookie,
     verify_password,
 )
-from app.services.billing import create_razorpay_checkout_order, process_razorpay_webhook
-from app.services.quotas import check_api_key_quota, check_member_quota
 
-router = APIRouter(prefix="/api", tags=["SaaS Auth & Workspace"])
+router = APIRouter(prefix="/api", tags=["Auth & Workspace"])
 
 
 def _user_payload(ctx: AuthContext) -> dict[str, Any]:
-    plan = get_plan(ctx.plan_id)
     return {
         "user_id": ctx.user_id,
         "email": ctx.email,
@@ -43,41 +36,24 @@ def _user_payload(ctx: AuthContext) -> dict[str, Any]:
         "org_id": ctx.org_id,
         "org_name": ctx.org_name,
         "org_slug": ctx.org_slug,
-        "plan_id": ctx.plan_id,
-        "plan_name": plan["name"],
         "auth_via": ctx.auth_via,
-        "limits": {
-            "runs_per_month": plan["runs_per_month"],
-            "max_resumes_per_run": plan["max_resumes_per_run"],
-            "max_templates": plan["max_templates"],
-            "max_members": plan["max_members"],
-            "max_api_keys": plan["max_api_keys"],
-            "allowed_exports": plan["allowed_exports"],
-        },
     }
 
 
 # ---------------------------------------------------------------------------
-# Authentication
+# Email Authentication
 # ---------------------------------------------------------------------------
 
 
 @router.get("/auth/me")
 def auth_me(ctx: AuthContext | None = Depends(get_optional_user)) -> dict[str, Any]:
     if not ctx:
-        return {
-            "authenticated": False,
-            "user": None,
-            "billing_enabled": settings.billing_enabled,
-            "dev_plan_switch": settings.dev_allow_plan_switch,
-        }
+        return {"authenticated": False, "user": None}
     repo = get_repo()
     return {
         "authenticated": True,
         "user": _user_payload(ctx),
         "usage": repo.get_monthly_usage(ctx.org_id),
-        "billing_enabled": settings.billing_enabled,
-        "dev_plan_switch": settings.dev_allow_plan_switch,
     }
 
 
@@ -155,81 +131,13 @@ def change_password(req: ChangePasswordRequest, ctx: AuthContext = Depends(get_c
 
 
 # ---------------------------------------------------------------------------
-# Billing & Subscriptions
+# Workspace Usage Summary (100% Free — No Limits or Billing)
 # ---------------------------------------------------------------------------
 
 
-@router.get("/billing/plans")
-def billing_plans() -> dict[str, Any]:
-    return {
-        "plans": list_plans(),
-        "billing_enabled": settings.billing_enabled,
-        "dev_plan_switch": settings.dev_allow_plan_switch,
-    }
-
-
-@router.get("/billing/subscription")
-def billing_subscription(ctx: AuthContext = Depends(get_current_user)) -> dict[str, Any]:
-    repo = get_repo()
-    return {
-        "plan": get_plan(ctx.plan_id),
-        "usage": repo.get_monthly_usage(ctx.org_id),
-        "plans": list_plans(),
-        "billing_enabled": settings.billing_enabled,
-        "dev_plan_switch": settings.dev_allow_plan_switch,
-    }
-
-
-@router.post("/billing/checkout")
-def billing_checkout(
-    req: CheckoutRequest,
-    ctx: AuthContext = Depends(require_role("admin")),
-) -> dict[str, Any]:
-    repo = get_repo()
-    try:
-        order = create_razorpay_checkout_order(repo, org_id=ctx.org_id, plan_id=req.plan_id)
-        repo.log_audit(ctx.org_id, "billing.checkout_started", f"Plan {req.plan_id}", actor=ctx)
-        return order
-    except RuntimeError as exc:
-        raise HTTPException(status_code=501, detail=str(exc)) from exc
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Billing provider error: {exc}") from exc
-
-
-@router.post("/billing/webhook")
-async def billing_webhook(request: Request) -> dict[str, Any]:
-    raw_body = await request.body()
-    sig = request.headers.get("x-razorpay-signature", "")
-    try:
-        payload = json.loads(raw_body.decode("utf-8")) if raw_body else {}
-    except json.JSONDecodeError as exc:
-        raise HTTPException(status_code=400, detail="Invalid JSON webhook payload.") from exc
-
-    repo = get_repo()
-    try:
-        _ok, msg = process_razorpay_webhook(repo, raw_body=raw_body, signature=sig, payload=payload)
-        return {"received": True, "message": msg}
-    except RuntimeError as exc:
-        raise HTTPException(status_code=501, detail=str(exc)) from exc
-    except PermissionError as exc:
-        raise HTTPException(status_code=401, detail=str(exc)) from exc
-
-
-@router.post("/billing/dev-switch")
-def dev_switch_plan(
-    req: DevPlanSwitchRequest,
-    ctx: AuthContext = Depends(require_role("owner")),
-) -> dict[str, Any]:
-    if not settings.dev_allow_plan_switch:
-        raise HTTPException(
-            status_code=403,
-            detail="Plan switching without payment checkout is disabled (DEV_ALLOW_PLAN_SWITCH=false).",
-        )
-    repo = get_repo()
-    repo.set_org_plan(ctx.org_id, req.plan_id)
-    repo.log_audit(ctx.org_id, "billing.dev_switch", f"Switched plan to {req.plan_id}", actor=ctx)
-    updated = repo.get_auth_context_for_user(ctx.user_id, ctx.auth_via)
-    return {"user": _user_payload(updated), "plan": get_plan(req.plan_id)}
+@router.get("/usage")
+def workspace_usage(ctx: AuthContext = Depends(get_current_user)) -> dict[str, Any]:
+    return {"usage": get_repo().get_monthly_usage(ctx.org_id)}
 
 
 # ---------------------------------------------------------------------------
@@ -243,7 +151,6 @@ def get_team(ctx: AuthContext = Depends(get_current_user)) -> dict[str, Any]:
     return {
         "members": repo.list_members(ctx.org_id),
         "pending_invites": repo.list_pending_invites(ctx.org_id),
-        "seat_limit": get_plan(ctx.plan_id)["max_members"],
     }
 
 
@@ -255,7 +162,6 @@ def invite_member(
     if req.role.value == "owner":
         raise HTTPException(status_code=400, detail="Cannot invite a second workspace owner.")
     repo = get_repo()
-    check_member_quota(repo, ctx)
     try:
         inv = repo.create_invite(ctx.org_id, ctx.user_id, req.email, req.role.value)
     except ValueError as exc:
@@ -301,11 +207,7 @@ def remove_member(
 
 @router.get("/keys")
 def list_keys(ctx: AuthContext = Depends(require_role("admin"))) -> dict[str, Any]:
-    repo = get_repo()
-    return {
-        "keys": repo.list_api_keys(ctx.org_id),
-        "limit": get_plan(ctx.plan_id)["max_api_keys"],
-    }
+    return {"keys": get_repo().list_api_keys(ctx.org_id)}
 
 
 @router.post("/keys", status_code=201)
@@ -314,7 +216,6 @@ def create_key(
     ctx: AuthContext = Depends(require_role("admin")),
 ) -> dict[str, Any]:
     repo = get_repo()
-    check_api_key_quota(repo, ctx)
     key = repo.create_api_key(ctx.org_id, ctx.user_id, req.name)
     repo.log_audit(ctx.org_id, "apikey.created", f"Created API key '{req.name}'", actor=ctx)
     return key
@@ -339,5 +240,4 @@ def delete_key(
 
 @router.get("/audit-logs")
 def get_audit_logs(ctx: AuthContext = Depends(require_role("admin"))) -> dict[str, Any]:
-    repo = get_repo()
-    return {"logs": repo.list_audit_logs(ctx.org_id, limit=80)}
+    return {"logs": get_repo().list_audit_logs(ctx.org_id, limit=80)}

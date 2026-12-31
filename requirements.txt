@@ -16,6 +16,5 @@ numpy>=1.26.0
 reportlab>=4.2.0
 xlsxwriter>=3.2.0
 python-dotenv>=1.0.0
-razorpay>=1.4.2
 # Optional: enable Gemini AI candidate briefs when GEMINI_API_KEY is set
 # google-genai>=1.0.0

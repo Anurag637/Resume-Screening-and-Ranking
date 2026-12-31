@@ -17,14 +17,13 @@ from app.services.storage import StorageRepository
 
 @pytest.fixture()
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr(settings, "dev_allow_plan_switch", True)
     monkeypatch.setattr(settings, "rate_limit_auth_per_min", 200)
     monkeypatch.setattr(settings, "rate_limit_screen_per_min", 200)
     db_file = tmp_path / "test_rsars.db"
     repo = StorageRepository(str(db_file))
     set_repo(repo)
     with TestClient(app) as tc:
-        # Register & authenticate owner workspace, upgrade to Pro via dev flag to test XLSX/PDF exports
+        # Register & authenticate via email (all features unlocked free)
         reg = tc.post(
             "/api/auth/register",
             json={
@@ -35,8 +34,6 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
             },
         )
         assert reg.status_code == 201, reg.text
-        sw = tc.post("/api/billing/dev-switch", json={"plan_id": "pro"})
-        assert sw.status_code == 200
         yield tc
     set_repo(StorageRepository())
 

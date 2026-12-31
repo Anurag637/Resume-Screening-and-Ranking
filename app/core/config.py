@@ -33,8 +33,8 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "TalentRank Pro"
-    app_tagline: str = "Explainable, bias-aware SaaS resume screening & ranking"
-    app_version: str = "3.0.0"
+    app_tagline: str = "Free explainable, bias-aware resume screening & ranking platform"
+    app_version: str = "3.1.0"
     app_env: str = "development"
     app_host: str = "127.0.0.1"
     app_port: int = 8000
@@ -57,17 +57,11 @@ class Settings(BaseSettings):
     rate_limit_auth_per_min: int = 20
     rate_limit_screen_per_min: int = 30
 
-    # Upload ceilings (tier quotas apply stricter caps)
+    # Upload ceilings
     max_upload_mb: int = 10
     max_files_per_run: int = 100
     max_text_chars: int = 250_000
     allowed_extensions: tuple[str, ...] = (".pdf", ".docx", ".txt", ".md")
-
-    # Optional Razorpay billing
-    razorpay_key_id: str = ""
-    razorpay_key_secret: str = ""
-    razorpay_webhook_secret: str = ""
-    dev_allow_plan_switch: bool = False
 
     # Optional Gemini AI briefs
     gemini_api_key: str = ""
@@ -109,10 +103,6 @@ class Settings(BaseSettings):
     @property
     def ai_enabled(self) -> bool:
         return bool(self.gemini_api_key and self.gemini_api_key.strip())
-
-    @property
-    def billing_enabled(self) -> bool:
-        return bool(self.razorpay_key_id.strip() and self.razorpay_key_secret.strip())
 
 
 settings = Settings()

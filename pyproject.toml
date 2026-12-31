@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "talentrank-pro"
-version = "3.0.0"
-description = "Multi-tenant SaaS platform for explainable, bias-aware Resume Screening and Ranking"
+version = "3.1.0"
+description = "Free multi-tenant platform for explainable, bias-aware Resume Screening and Ranking"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [
@@ -30,7 +30,6 @@ dependencies = [
     "reportlab>=4.2.0",
     "xlsxwriter>=3.2.0",
     "python-dotenv>=1.0.0",
-    "razorpay>=1.4.2",
 ]
 
 [project.optional-dependencies]

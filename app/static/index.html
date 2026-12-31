@@ -35,9 +35,9 @@
       </button>
 
       <!-- Guest nav links -->
-      <nav id="landing-nav-links" class="nav-tabs" aria-label="Marketing navigation">
+      <nav id="landing-nav-links" class="nav-tabs" aria-label="Navigation">
         <a href="#features-section" class="nav-tab">Features</a>
-        <a href="#pricing-section" class="nav-tab">Pricing</a>
+        <a href="#how-section" class="nav-tab">How It Works</a>
         <a href="/api/docs" target="_blank" rel="noopener" class="nav-tab">API</a>
       </nav>
 
@@ -67,7 +67,6 @@
 
         <!-- Logged-in workspace actions -->
         <div id="auth-user-actions" style="display:flex;align-items:center;gap:8px;" hidden>
-          <span class="plan-badge" id="header-plan-badge">FREE</span>
           <button type="button" class="user-chip" data-nav="settings" title="Workspace settings">
             <span class="user-avatar" id="header-user-avatar">U</span>
             <span class="user-name-text" id="header-user-name">User</span>
@@ -97,20 +96,20 @@
          ================================================================= -->
     <section id="view-landing" class="view-panel" aria-labelledby="landing-hero-title">
       <div class="landing-hero">
-        <span class="hero-eyebrow">&#9679; Multi-Tenant Recruiting Intelligence &middot; v3.0</span>
+        <span class="hero-eyebrow">&#9679; 100% Free &amp; Open Recruiting Platform</span>
         <h1 id="landing-hero-title" class="hero-title">Screen hundreds of resumes in seconds — with zero black-box guesswork.</h1>
         <p class="hero-desc">
-          TalentRank Pro parses PDF, table-based DOCX, and TXT resumes against any job description using a transparent 5-signal NLP engine, canonical skill taxonomy, bias-aware Blind Mode, and team hiring workflows.
+          TalentRank Pro parses PDF, table-based DOCX, and TXT resumes against any job description using a transparent 5-signal NLP engine, canonical skill taxonomy, bias-aware Blind Mode, and team hiring workflows. Sign up free with your email.
         </p>
         <div class="hero-actions">
-          <button type="button" class="btn btn-primary btn-lg" id="btn-hero-start">Create Free Workspace</button>
+          <button type="button" class="btn btn-primary btn-lg" id="btn-hero-start">Sign Up Free with Email</button>
           <button type="button" class="btn btn-soft btn-lg" id="btn-hero-demo">Try Live Sandbox Demo &rarr;</button>
         </div>
         <div class="hero-trust">
+          <span>&#10003; Free forever — no credit card</span>
           <span>&#10003; 163 canonical tech &amp; product skills</span>
-          <span>&#10003; Tenant-isolated workspaces &amp; RBAC</span>
-          <span>&#10003; PDF, Excel, HTML &amp; CSV reports</span>
-          <span>&#10003; Works with SQLite or PostgreSQL</span>
+          <span>&#10003; All exports unlocked (PDF, Excel, CSV, HTML, JSON)</span>
+          <span>&#10003; Private email workspaces &amp; team RBAC</span>
         </div>
       </div>
 
@@ -136,10 +135,26 @@
         </div>
       </div>
 
-      <div id="pricing-section" class="landing-section">
-        <h2 class="section-heading">Simple, transparent workspace pricing</h2>
-        <p class="section-sub">Start free with 5 runs every month. Upgrade seamlessly when your hiring pipeline grows.</p>
-        <div id="landing-pricing-grid" class="pricing-grid"></div>
+      <div id="how-section" class="landing-section">
+        <h2 class="section-heading">How it works in 3 simple steps</h2>
+        <p class="section-sub">Everything is completely free — just sign up with your email and start ranking candidates immediately.</p>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon">1</div>
+            <h3>Sign up with email</h3>
+            <p>Create your private workspace in seconds with just your name, email, and password. Your runs, notes, and templates stay strictly isolated to your workspace.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">2</div>
+            <h3>Paste JD &amp; upload resumes</h3>
+            <p>Auto-detect required vs. preferred skills, minimum experience, and education — upload up to 100 PDF, DOCX, TXT, or MD resumes per batch.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">3</div>
+            <h3>Rank, compare &amp; export</h3>
+            <p>Tune weights live, toggle Blind Mode, compare candidates side-by-side, invite teammates, and download PDF, Excel, HTML, CSV, or JSON reports for free.</p>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -207,7 +222,7 @@
             <div class="card-head">
               <div>
                 <h2 class="card-title">2. Candidate Resumes</h2>
-                <p class="card-caption">PDF, DOCX, TXT, MD &middot; max 10 MB each (batch capped by workspace plan).</p>
+                <p class="card-caption">PDF, DOCX, TXT, MD &middot; max 10 MB each (up to 100 resumes per run).</p>
               </div>
               <button type="button" class="btn btn-sm" id="btn-add-pasted">+ Paste Text</button>
             </div>
@@ -306,8 +321,8 @@
         </div>
 
         <div id="export-menu" class="export-menu" popover="auto" role="menu" aria-label="Export formats" style="position-anchor:--export-btn;">
-          <button type="button" class="menu-item" role="menuitem" data-export="xlsx">Excel Workbook <span class="fmt-tag">PRO &middot; .xlsx</span></button>
-          <button type="button" class="menu-item" role="menuitem" data-export="pdf">Executive Summary <span class="fmt-tag">PRO &middot; .pdf</span></button>
+          <button type="button" class="menu-item" role="menuitem" data-export="xlsx">Excel Workbook <span class="fmt-tag">.xlsx</span></button>
+          <button type="button" class="menu-item" role="menuitem" data-export="pdf">Executive Summary <span class="fmt-tag">.pdf</span></button>
           <button type="button" class="menu-item" role="menuitem" data-export="html">Standalone Report <span class="fmt-tag">.html</span></button>
           <button type="button" class="menu-item" role="menuitem" data-export="csv">Spreadsheet Data <span class="fmt-tag">.csv</span></button>
           <button type="button" class="menu-item" role="menuitem" data-export="json">Structured JSON <span class="fmt-tag">.json</span></button>
@@ -496,13 +511,13 @@
       <div class="page-intro">
         <div>
           <h1 id="settings-heading" class="page-title">Workspace Settings</h1>
-          <p class="page-subtitle">Manage your account, plan usage, billing, team roles, developer API keys, and audit logs.</p>
+          <p class="page-subtitle">Manage your email account, usage activity, team roles, developer API keys, and audit logs.</p>
         </div>
       </div>
 
       <div class="settings-tabs" role="tablist" aria-label="Settings sections">
         <button type="button" class="settings-tab active" data-stab="profile">Profile &amp; Workspace</button>
-        <button type="button" class="settings-tab" data-stab="billing">Usage &amp; Billing</button>
+        <button type="button" class="settings-tab" data-stab="usage">Usage</button>
         <button type="button" class="settings-tab" data-stab="team">Team &amp; Roles</button>
         <button type="button" class="settings-tab" data-stab="keys">API Keys</button>
         <button type="button" class="settings-tab" data-stab="audit">Audit Log</button>
@@ -531,11 +546,13 @@
         </div>
       </div>
 
-      <!-- Billing -->
-      <div id="spanel-billing" class="settings-panel" hidden>
-        <div id="billing-usage-grid" class="usage-grid"></div>
-        <div id="billing-status-note" class="notice-banner" style="background:var(--bg-subtle);border-color:var(--border-strong);"></div>
-        <div id="billing-plans-grid" class="pricing-grid"></div>
+      <!-- Usage (Free Unlimited) -->
+      <div id="spanel-usage" class="settings-panel" hidden>
+        <div id="workspace-usage-grid" class="usage-grid"></div>
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:6px;">All features included — 100% Free</h2>
+          <p class="card-caption" style="font-size:13.5px;">No paywalls, no credit card, and no feature locks. Unlimited screening runs, PDF/Excel/CSV/HTML/JSON exports, Blind Mode, team invites, API keys, and audit logs are enabled for your workspace.</p>
+        </div>
       </div>
 
       <!-- Team -->
@@ -622,7 +639,7 @@
 
   <footer class="app-footer">
     <div class="footer-inner">
-      <span><strong>TalentRank Pro</strong> (SaaS v3) &middot; Built by Anurag Pandey</span>
+      <span><strong>TalentRank Pro</strong> (Free v3.1) &middot; Built by Anurag Pandey</span>
       <div class="footer-links">
         <a href="/api/docs" target="_blank" rel="noopener">API Docs</a>
         <a href="https://github.com/Anurag637/Resume-Screening-and-Ranking" target="_blank" rel="noopener">GitHub</a>
@@ -635,10 +652,10 @@
        NATIVE DIALOGS
        =================================================================== -->
 
-  <!-- Auth Dialog (Login / Register) -->
+  <!-- Auth Dialog (Email Login / Sign Up) -->
   <dialog id="auth-dialog" class="modal-md" style="max-width:440px;" closedby="any" aria-labelledby="auth-dialog-title">
     <div class="dialog-head">
-      <h1 id="auth-dialog-title" class="dialog-title">Welcome back</h1>
+      <h1 id="auth-dialog-title" class="dialog-title">Log in with email</h1>
       <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close">&times;</button></form>
     </div>
     <div class="dialog-body">
@@ -648,34 +665,19 @@
       </div>
 
       <form id="login-form" style="display:flex;flex-direction:column;gap:12px;">
-        <div class="field"><label class="field-label" for="login-email">Email</label><input id="login-email" type="email" class="input" autocomplete="email" required></div>
+        <div class="field"><label class="field-label" for="login-email">Email</label><input id="login-email" type="email" class="input" autocomplete="email" placeholder="you@example.com" required></div>
         <div class="field"><label class="field-label" for="login-password">Password</label><input id="login-password" type="password" class="input" autocomplete="current-password" required></div>
-        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px;">Sign In</button>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px;">Sign In with Email</button>
       </form>
 
       <form id="register-form" hidden style="display:flex;flex-direction:column;gap:12px;">
         <input type="hidden" id="reg-invite">
         <div class="field"><label class="field-label" for="reg-name">Full Name</label><input id="reg-name" type="text" class="input" autocomplete="name" required minlength="2"></div>
-        <div class="field"><label class="field-label" for="reg-email">Work Email</label><input id="reg-email" type="email" class="input" autocomplete="email" required></div>
+        <div class="field"><label class="field-label" for="reg-email">Email Address</label><input id="reg-email" type="email" class="input" autocomplete="email" placeholder="you@example.com" required></div>
         <div class="field"><label class="field-label" for="reg-password">Password (min 8 chars)</label><input id="reg-password" type="password" class="input" autocomplete="new-password" required minlength="8"></div>
-        <div class="field" id="reg-workspace-wrap"><label class="field-label" for="reg-workspace">Workspace / Company Name (optional)</label><input id="reg-workspace" type="text" class="input" placeholder="e.g., Acme Recruiting"></div>
-        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px;">Create Free Workspace</button>
+        <div class="field" id="reg-workspace-wrap"><label class="field-label" for="reg-workspace">Workspace / Company Name (optional)</label><input id="reg-workspace" type="text" class="input" placeholder="e.g., My Recruiting Team"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px;">Sign Up Free with Email</button>
       </form>
-    </div>
-  </dialog>
-
-  <!-- Upgrade Prompt Dialog -->
-  <dialog id="upgrade-dialog" class="modal-md" style="max-width:440px;" closedby="any" aria-labelledby="upgrade-title">
-    <div class="dialog-head">
-      <h1 id="upgrade-title" class="dialog-title">Upgrade to <span id="upgrade-plan-name">Pro</span></h1>
-      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close">&times;</button></form>
-    </div>
-    <div class="dialog-body">
-      <p id="upgrade-message" style="margin:0;color:var(--ink-secondary);"></p>
-    </div>
-    <div class="dialog-foot">
-      <form method="dialog"><button type="submit" class="btn">Maybe Later</button></form>
-      <button type="button" class="btn btn-primary" id="btn-upgrade-go">View Plans &amp; Billing</button>
     </div>
   </dialog>
 

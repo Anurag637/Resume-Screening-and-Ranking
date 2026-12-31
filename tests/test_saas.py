@@ -1,16 +1,13 @@
-"""SaaS security, multi-tenant isolation, RBAC, quota, webhook, and API-key tests."""
+"""Tests for free email auth, multi-tenant isolation, RBAC, API keys, and removed billing."""
 
 from __future__ import annotations
 
-import hashlib
-import hmac
-import json
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api.deps import get_repo, set_repo
+from app.api.deps import set_repo
 from app.core.config import normalize_database_url, settings
 from app.main import app
 from app.services.samples import DEFAULT_JOB_TEMPLATES
@@ -19,11 +16,9 @@ from app.services.storage import StorageRepository
 
 @pytest.fixture()
 def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr(settings, "dev_allow_plan_switch", False)
     monkeypatch.setattr(settings, "rate_limit_auth_per_min", 200)
     monkeypatch.setattr(settings, "rate_limit_screen_per_min", 200)
-    monkeypatch.setattr(settings, "razorpay_webhook_secret", "whsec_test_secret_123")
-    r = StorageRepository(str(tmp_path / "saas_test.db"))
+    r = StorageRepository(str(tmp_path / "free_test.db"))
     set_repo(r)
     yield r
     set_repo(StorageRepository())
@@ -47,12 +42,16 @@ def test_database_url_normalization():
     assert normalize_database_url("", "data/local.db").startswith("sqlite:///")
 
 
-def test_unauthenticated_protection_and_public_sandbox(repo: StorageRepository):
+def test_billing_routes_removed_and_sandbox_public(repo: StorageRepository):
     with TestClient(app) as c:
         assert c.get("/api/auth/me").json()["authenticated"] is False
         assert c.get("/api/runs").status_code == 401
         assert c.get("/api/jobs").status_code == 401
-        assert c.get("/api/billing/plans").status_code == 200
+
+        # Payment / billing routes must no longer exist
+        assert c.get("/api/billing/plans").status_code == 404
+        assert c.post("/api/billing/checkout", json={"plan_id": "pro"}).status_code == 404
+        assert c.post("/api/billing/webhook", json={}).status_code == 404
 
         demo = c.post("/api/demo/screen", data={"template_id": "tpl-fullstack-sr"})
         assert demo.status_code == 200
@@ -60,13 +59,44 @@ def test_unauthenticated_protection_and_public_sandbox(repo: StorageRepository):
         assert demo.json()["id"] == "demo-preview"
 
 
+def test_email_signup_login_logout_and_password_change(repo: StorageRepository):
+    with TestClient(app) as c:
+        reg = _register(c, "user@example.com", "Email User", "Email Space")
+        assert reg.status_code == 201
+        assert reg.json()["user"]["email"] == "user@example.com"
+
+        # Duplicate email blocked
+        assert _register(c, "user@example.com", "Dup", "Dup Space").status_code == 400
+
+        # Logout clears session
+        assert c.post("/api/auth/logout").status_code == 200
+        assert c.get("/api/auth/me").json()["authenticated"] is False
+
+        # Wrong password rejected
+        bad = c.post("/api/auth/login", json={"email": "user@example.com", "password": "WrongPassword"})
+        assert bad.status_code == 401
+
+        # Valid email login succeeds
+        good = c.post("/api/auth/login", json={"email": "user@example.com", "password": "SecurePassword!23"})
+        assert good.status_code == 200
+        assert good.json()["authenticated"] is True
+
+        # Change password and re-login
+        chg = c.post(
+            "/api/auth/change-password",
+            json={"current_password": "SecurePassword!23", "new_password": "BrandNewPassword99!"},
+        )
+        assert chg.status_code == 200
+        c.post("/api/auth/logout")
+        relog = c.post("/api/auth/login", json={"email": "user@example.com", "password": "BrandNewPassword99!"})
+        assert relog.status_code == 200
+
+
 def test_multi_tenant_isolation(repo: StorageRepository):
     jd = DEFAULT_JOB_TEMPLATES[0]["description"]
     with TestClient(app) as client_a, TestClient(app) as client_b:
-        ra = _register(client_a, "alice@alpha.io", "Alice", "Alpha Org")
-        assert ra.status_code == 201
-        rb = _register(client_b, "bob@beta.io", "Bob", "Beta Org")
-        assert rb.status_code == 201
+        assert _register(client_a, "alice@alpha.io", "Alice", "Alpha Org").status_code == 201
+        assert _register(client_b, "bob@beta.io", "Bob", "Beta Org").status_code == 201
 
         run_a = client_a.post(
             "/api/screen",
@@ -75,93 +105,57 @@ def test_multi_tenant_isolation(repo: StorageRepository):
         assert run_a.status_code == 200
         run_id = run_a.json()["id"]
 
-        # Bob cannot list, read, export, or delete Alice's run
         assert client_b.get("/api/runs").json() == []
         assert client_b.get(f"/api/runs/{run_id}").status_code == 404
         assert client_b.get(f"/api/runs/{run_id}/export/csv").status_code == 404
         assert client_b.delete(f"/api/runs/{run_id}").status_code == 404
 
 
-def test_free_quotas_and_razorpay_webhook_upgrade(repo: StorageRepository):
+def test_all_features_free_plus_api_keys_rbac_and_audit(repo: StorageRepository):
     jd = DEFAULT_JOB_TEMPLATES[0]["description"]
     with TestClient(app) as c:
         reg = _register(c, "founder@startup.io", "Founder", "Startup Inc")
         assert reg.status_code == 201
-        org_id = reg.json()["user"]["org_id"]
-
-        # Dev switch is disabled in prod mode
-        assert c.post("/api/billing/dev-switch", json={"plan_id": "pro"}).status_code == 403
 
         run = c.post("/api/screen", data={"job_description": jd, "use_samples": "true"})
         assert run.status_code == 200
         run_id = run.json()["id"]
 
-        # Free plan allows CSV but locks PDF/XLSX & API keys & invites
-        assert c.get(f"/api/runs/{run_id}/export/csv").status_code == 200
-        assert c.get(f"/api/runs/{run_id}/export/pdf").status_code == 402
-        assert c.get(f"/api/runs/{run_id}/export/xlsx").status_code == 402
-        assert c.post("/api/keys", json={"name": "ATS Sync"}).status_code == 402
-        assert c.post("/api/team/invite", json={"email": "v@startup.io", "role": "viewer"}).status_code == 402
+        # ALL exports unlocked immediately for free accounts
+        for fmt in ("csv", "html", "json", "xlsx", "pdf"):
+            assert c.get(f"/api/runs/{run_id}/export/{fmt}").status_code == 200
 
-        # Seed a pending Razorpay order & test invalid + valid HMAC webhooks
-        order_id = "order_test_999"
-        get_repo().create_billing_order(order_id, org_id, "pro", 249900)
-        wh_payload = json.dumps(
-            {
-                "event": "payment.captured",
-                "payload": {"payment": {"entity": {"order_id": order_id}}},
-            }
-        ).encode("utf-8")
+        # Usage endpoint reports counts without limits
+        usage = c.get("/api/usage")
+        assert usage.status_code == 200
+        assert usage.json()["usage"]["runs_used"] == 1
 
-        bad_wh = c.post(
-            "/api/billing/webhook",
-            content=wh_payload,
-            headers={"Content-Type": "application/json", "x-razorpay-signature": "invalid"},
-        )
-        assert bad_wh.status_code == 401
-
-        good_sig = hmac.new(b"whsec_test_secret_123", wh_payload, hashlib.sha256).hexdigest()
-        good_wh = c.post(
-            "/api/billing/webhook",
-            content=wh_payload,
-            headers={"Content-Type": "application/json", "x-razorpay-signature": good_sig},
-        )
-        assert good_wh.status_code == 200
-
-        # Now Pro features are unlocked!
-        assert c.get(f"/api/runs/{run_id}/export/pdf").status_code == 200
-        assert c.get(f"/api/runs/{run_id}/export/xlsx").status_code == 200
-
-        # API Key lifecycle
+        # API Key unlocked immediately for free accounts
         key_res = c.post("/api/keys", json={"name": "Greenhouse Sync"})
         assert key_res.status_code == 201
         raw_key = key_res.json()["secret_key"]
         key_id = key_res.json()["id"]
         assert raw_key.startswith("trp_live_")
 
-        # Authenticate via X-API-Key in a clean cookie-less client
         with TestClient(app) as api_client:
             assert api_client.get("/api/runs", headers={"X-API-Key": raw_key}).status_code == 200
         assert c.delete(f"/api/keys/{key_id}").status_code == 200
         with TestClient(app) as api_client:
             assert api_client.get("/api/runs", headers={"X-API-Key": raw_key}).status_code == 401
 
-        # Team invite + RBAC (viewer cannot screen/delete/invite)
+        # Team invite + RBAC unlocked immediately for free accounts
         inv = c.post("/api/team/invite", json={"email": "viewer@startup.io", "role": "viewer"})
         assert inv.status_code == 201
         tok = inv.json()["invite_token"]
 
         with TestClient(app) as viewer_client:
-            vr = _register(viewer_client, "viewer@startup.io", "View Only", "", invite_token=tok)
-            assert vr.status_code == 201
+            assert _register(viewer_client, "viewer@startup.io", "View Only", "", invite_token=tok).status_code == 201
             assert viewer_client.get("/api/runs").status_code == 200
             assert viewer_client.post("/api/screen", data={"job_description": jd, "use_samples": "true"}).status_code == 403
             assert viewer_client.delete(f"/api/runs/{run_id}").status_code == 403
 
-        # Audit log recorded workspace events
         aud = c.get("/api/audit-logs")
         assert aud.status_code == 200
         actions = {log["action"] for log in aud.json()["logs"]}
-        assert "billing.upgraded" in actions
         assert "apikey.created" in actions
         assert "team.invited" in actions

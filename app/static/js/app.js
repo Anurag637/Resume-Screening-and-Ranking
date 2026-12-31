@@ -29,9 +29,6 @@ const DEFAULT_PRESETS = {
 const state = {
   activeView: "landing",
   user: null,
-  plans: [],
-  billingEnabled: false,
-  devPlanSwitch: false,
   isSandbox: false,
   presets: DEFAULT_PRESETS,
   templates: [],
@@ -459,7 +456,7 @@ async function runScreening({ demo = false } = {}) {
     renderResults();
     switchView("results");
   } catch (err) {
-    if (err.status !== 402) toast(err.message || "Screening failed.", "error");
+    toast(err.message || "Screening failed.", "error");
   } finally {
     btn.disabled = false;
     btn.innerHTML = orig;
@@ -1163,10 +1160,6 @@ async function init() {
         const res = await fetch(api.exportUrl(state.currentRun.id, fmt), { credentials: "same-origin" });
         if (!res.ok) {
           const body = await res.json().catch(() => ({}));
-          if (res.status === 402 && body.detail?.message) {
-            saas.openUpgradeModal(body.detail.message, body.detail.required_plan || "pro");
-            return;
-          }
           toast(body.detail?.message || body.detail || "Export failed.", "error");
           return;
         }
@@ -1223,17 +1216,16 @@ async function init() {
       toast(id ? "Template updated." : "Template created.", "success");
       await loadTemplates();
     } catch (err) {
-      if (err.status !== 402) toast(err.message, "error");
+      toast(err.message, "error");
     }
   });
 
   $("#btn-lab-analyze").addEventListener("click", runLabExtract);
 
-  // Boot: load health, public pricing, and session status
+  // Boot: load health and email session status
   const [healthRes, meRes] = await Promise.allSettled([
     api.health(),
     api.me(),
-    saas.renderLandingPricing(),
   ]);
   if (healthRes.status === "fulfilled") {
     state.presets = healthRes.value.weight_presets || DEFAULT_PRESETS;

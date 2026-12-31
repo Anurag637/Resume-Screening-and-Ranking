@@ -36,11 +36,6 @@ from app.services.exporter import (
     export_xlsx,
 )
 from app.services.parser import mark_duplicates, parse_resume_bytes, parse_resume_text
-from app.services.quotas import (
-    check_export_entitlement,
-    check_run_quota,
-    check_template_quota,
-)
 from app.services.ranker import (
     compute_analytics,
     rank_resumes,
@@ -102,7 +97,6 @@ def health() -> dict[str, Any]:
         "env": settings.app_env,
         "db_dialect": "sqlite" if repo.is_sqlite else "postgresql",
         "ai_enabled": settings.ai_enabled,
-        "billing_enabled": settings.billing_enabled,
         "taxonomy_skill_count": len(SKILL_TAXONOMY),
         "weight_presets": WEIGHT_PRESETS,
     }
@@ -240,7 +234,6 @@ async def screen_resumes(
         )
 
     repo = get_repo()
-    check_run_quota(repo, ctx, total_inputs)
 
     parsed_resumes: list[ParsedResume] = []
     failed_files: list[ParseFailure] = []
@@ -510,7 +503,6 @@ def export_run(
             detail="Unsupported export format. Choose: csv, json, xlsx, html, or pdf.",
         )
 
-    check_export_entitlement(ctx, fmt_low)
     repo = get_repo()
     run = repo.get_run(ctx.org_id, run_id)
     if not run:
@@ -551,7 +543,6 @@ def create_job_template(
     ctx: AuthContext = Depends(require_role("recruiter")),
 ) -> JobTemplate:
     repo = get_repo()
-    check_template_quota(repo, ctx)
     tpl = repo.create_template(ctx.org_id, data)
     repo.log_audit(ctx.org_id, "template.created", f"Created '{tpl.title}'", actor=ctx)
     return tpl

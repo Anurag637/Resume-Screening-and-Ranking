@@ -59,9 +59,6 @@ organizations = Table(
     Column("id", String(40), primary_key=True),
     Column("name", String(120), nullable=False),
     Column("slug", String(80), nullable=False, unique=True),
-    Column("plan_id", String(24), nullable=False, default="free"),
-    Column("razorpay_customer_id", String(80), nullable=True),
-    Column("razorpay_subscription_id", String(80), nullable=True),
     Column("created_at", String(40), nullable=False),
     Column("updated_at", String(40), nullable=False),
 )
@@ -182,19 +179,6 @@ audit_logs = Table(
 )
 Index("idx_audit_org_created", audit_logs.c.org_id, audit_logs.c.created_at)
 
-billing_orders = Table(
-    "billing_orders",
-    metadata,
-    Column("id", String(80), primary_key=True),
-    Column("org_id", String(40), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False),
-    Column("plan_id", String(24), nullable=False),
-    Column("amount_paise", Integer, nullable=False),
-    Column("currency", String(8), nullable=False, default="INR"),
-    Column("status", String(24), nullable=False, default="created"),
-    Column("created_at", String(40), nullable=False),
-    Column("updated_at", String(40), nullable=False),
-)
-
 
 def _now_iso() -> str:
     return datetime.now(UTC).isoformat()
@@ -295,7 +279,6 @@ class StorageRepository:
                     users.c.role,
                     organizations.c.name.label("org_name"),
                     organizations.c.slug.label("org_slug"),
-                    organizations.c.plan_id,
                 )
                 .select_from(users.join(organizations, users.c.org_id == organizations.c.id))
                 .where(users.c.id == user_id)
@@ -348,7 +331,6 @@ class StorageRepository:
                         id=org_id,
                         name=org_display,
                         slug=slugify_org(org_display),
-                        plan_id="free",
                         created_at=now,
                         updated_at=now,
                     )
@@ -599,7 +581,6 @@ class StorageRepository:
                     organizations.c.id.label("org_id"),
                     organizations.c.name.label("org_name"),
                     organizations.c.slug.label("org_slug"),
-                    organizations.c.plan_id,
                 ).where(organizations.c.id == key_row["org_id"])
             ).mappings().first()
             if not row:
@@ -617,7 +598,6 @@ class StorageRepository:
                 org_id=row["org_id"],
                 org_name=row["org_name"],
                 org_slug=row["org_slug"],
-                plan_id=row["plan_id"],
                 auth_via="api_key",
             )
 
@@ -672,62 +652,6 @@ class StorageRepository:
                 "members_count": int(members_cnt or 0),
                 "api_keys_count": int(keys_cnt or 0),
             }
-
-    def set_org_plan(self, org_id: str, plan_id: str) -> None:
-        with self.engine.begin() as conn:
-            conn.execute(
-                update(organizations)
-                .where(organizations.c.id == org_id)
-                .values(plan_id=plan_id, updated_at=_now_iso())
-            )
-
-    def create_billing_order(self, order_id: str, org_id: str, plan_id: str, amount_paise: int) -> None:
-        now = _now_iso()
-        with self.engine.begin() as conn:
-            conn.execute(
-                billing_orders.insert().values(
-                    id=order_id,
-                    org_id=org_id,
-                    plan_id=plan_id,
-                    amount_paise=amount_paise,
-                    currency="INR",
-                    status="created",
-                    created_at=now,
-                    updated_at=now,
-                )
-            )
-
-    def mark_billing_order_paid(self, order_id: str) -> str | None:
-        with self.engine.begin() as conn:
-            row = conn.execute(
-                select(billing_orders).where(billing_orders.c.id == order_id)
-            ).mappings().first()
-            if not row:
-                return None
-            if row["status"] == "paid":
-                return row["org_id"]
-            now = _now_iso()
-            conn.execute(
-                update(billing_orders)
-                .where(billing_orders.c.id == order_id)
-                .values(status="paid", updated_at=now)
-            )
-            conn.execute(
-                update(organizations)
-                .where(organizations.c.id == row["org_id"])
-                .values(plan_id=row["plan_id"], updated_at=now)
-            )
-            conn.execute(
-                audit_logs.insert().values(
-                    id=f"aud-{uuid.uuid4().hex[:12]}",
-                    org_id=row["org_id"],
-                    actor_email="razorpay-webhook",
-                    action="billing.upgraded",
-                    detail=f"Plan upgraded to {row['plan_id']} via order {order_id}",
-                    created_at=now,
-                )
-            )
-            return row["org_id"]
 
     def log_audit(
         self,

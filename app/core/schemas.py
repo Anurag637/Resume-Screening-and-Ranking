@@ -332,14 +332,6 @@ class ApiKeyCreateRequest(BaseModel):
     name: str = Field(min_length=2, max_length=80)
 
 
-class CheckoutRequest(BaseModel):
-    plan_id: str = Field(pattern="^(pro|enterprise)$")
-
-
-class DevPlanSwitchRequest(BaseModel):
-    plan_id: str = Field(pattern="^(free|pro|enterprise)$")
-
-
 class AuthContext(BaseModel):
     user_id: str
     org_id: str
@@ -348,6 +340,5 @@ class AuthContext(BaseModel):
     role: str
     org_name: str
     org_slug: str
-    plan_id: str
     auth_via: str = "session"
 
